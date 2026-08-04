@@ -1,0 +1,54 @@
+<% layout("/layout/boilerplate.ejs") %>
+<body>
+    <h1>All Listings </h1>
+    <!-- <h1>All listings initially</h1> -->
+    <!-- <form method="GET" action="/listings/new">
+        <button>Create New One </button>
+    </form> -->
+
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+    
+     <% for(let list of alllistings) {%>
+        <a href="/listings/<%=list._id%>" style="text-decoration: none;">
+        <div class="card col">
+            <img src="<%=list.image.url%>"
+             class="card-img-top" 
+             alt="listing_image"
+              style="height:20rem;"
+              />
+              <div class="card-img-overlay"><b><%=list.location%></b>
+              
+            </div>
+
+
+             <div class="card-body">
+             <p class="card-text"> <b><%=list.title%> </b><br> &#8377;<%=list.price.toLocaleString("en-IN")%>/night</p> <br>
+             </div>
+        </div>
+        </a>
+
+
+    <%}%>
+
+</div>
+</body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

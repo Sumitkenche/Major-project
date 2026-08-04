@@ -1,0 +1,20 @@
+const mongoose=require("mongoose");//require mongoose,data,model
+const initData=require("./data.js");
+const Listing=require("../models/listing.js");
+
+async function main(){
+    await mongoose.connect("mongodb://127.0.0.1:27017/airbnb_mini");
+}
+
+main()
+.then((res)=>{console.log("Connection successfull")})
+.catch((err)=>{console.log(err)});
+
+const initDB=async()=>{
+    await Listing.deleteMany({});
+    await Listing.insertMany(initData.data);
+    console.log("data was initialized");
+    console.log(initData.data);
+}
+
+initDB(); 
