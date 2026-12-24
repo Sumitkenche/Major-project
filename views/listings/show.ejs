@@ -1,28 +1,65 @@
 <%layout("/layout/boilerplate.ejs") %>
 
     <div class="row mt-3">
-        <div class="col-8 offset-3"><h1>Listing Details:</h1>
+        <div class="col-8 offset-3"><h1><b><%=listings.title%></b></h1>
         </div>
 
-                <div class="card col-6 offset-3 show-card">
+                <div class="card col-6 offset-3 show-card listing-card">
 
                     <img src="<%=listings.image.url%>" class="card-img-top" alt="...">
                     <div class="card-body">
-                        <p class="card-text"><b><%=listings.title%></b><br>
-                            <%=listings.description%><br>
-                           &#8377 <%=listings.price.toLocaleString("en-IN")%><br>
-                            <%=listings.location%><br>
-                            <%=listings.country%>
-                        </p>
+                        <p class="card-text"> <i><%= listings.owner.username %></i></p>
+                        <p class="card-text"> <%=listings.description%></p>
+                        <p class="card-text"> &#8377 <%=listings.price.toLocaleString("en-IN")%></p>
+                        <p class="card-text"><%=listings.location%></p>
+                        <p class="card-text">  <%=listings.country%></p>
+                        <p class="card-text">  <%=listings.location%></p>
                     </div>
 
                 </div>
-
-                <div class="btns">
-                     <a style="width:80px; height:38px;" href="/listings/<%=listings._id%>/edit" class="btn btn-dark btn-edit col-1 offset-3">Edit</a><br><br>
-                     <form method="post" action="/listings/<%=listings._id%>?_method=DELETE">
-                          <button class="btn btn-dark btn-delete offset-5">Delete</button>
-                     </form>
+                <%if(currUser && listings.owner._id.equals(currUser._id)){ %> 
+                     <div class="btns">
+                            <a style="width:80px; height:38px;" href="/listings/<%=listings._id%>/edit" class="btn btn-dark btn-edit col-1 offset-3">Edit</a><br><br>
+                            <form method="post" action="/listings/<%=listings._id%>?_method=DELETE">
+                                <button class="btn btn-dark btn-delete offset-5">Delete</button>
+                            </form>
+                        </div>
+                <%}%>
+                    <div class="col-8 offset-3"><hr>
+                          <% if(currUser){%>
+                    <h4>Submit Review</h4>
+                    <form action="/listings/<%= listings._id%>/reviews" method="post" novalidate class="needs-validation">
+                        <div clas="mb-3 mt-3">
+                            <label for="rating" class="form-label">Rating </label>
+                            <input type="range" min="1" max="5" id="rating" name="review[rating]" class="form-range">
+                            <div class="valid-feedback">Thank You !! </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="comments" class="form-label">Comments:</label><br>
+                            <textarea id="comments" name="review[comments]" row="10" col="30" class="form-control "required></textarea>
+                             <div class="invalid-feedback">Tell us something</div>
+                        </div>
+                        <button class="btn btn-outline-dark mb-3" style=" background-color:blanchedalmond;color:blue">Submit</button>
+                    </form>
+                    <%}%>
+                    <h5><b>All Reviews</b></h5><hr>
+                   <div class="row">
+                    <% for(rw of listings.reviews){%>
+                            <div class="card col-5 mb-3 ms-3">
+                                <div class="card-body">
+                                    <h3 class="card-title"><%=rw.author.username%></h3>
+                                    <!-- <h7 class="card-title"><%=rw.author.email%></h7>                       -->
+                                    <h6 class="card-text">Rating:<%= rw.rating%></h6>
+                                    <p class="card-text">Comment:<%=rw.comments%></p>
+                                </div>
+                            
+                                <form action="http://localhost:3000/listings/<%=listings._id%>/reviews/<%=rw._id%>?_method=DELETE" method="post" class="mb-3">
+                                    <button class="btn btn-sm btn-dark"> Delete </button>
+                                </form>
+                                
+                            </div>
+                    <%}%>
+                   </div>
 
                 </div>
     
