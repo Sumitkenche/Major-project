@@ -5,61 +5,16 @@ const wrapAsync = require("../util/wrapAsync.js");
 const passport=require("passport");
 const { saveRedirectUrl } = require("../middleware.js");
 
-router.get("/signup",(req,res)=>{
-    res.render("users/signup.ejs");
-});
+const userController=require("../controller/user.js");
 
-router.post("/signup", 
-    wrapAsync(async(req,res)=>
-        {
-        try{
-             let { username,email,password}=req.body;
-            const newuser=new User({email,username});
-            const reguser=await User.register(newuser,password);
-            console.log(reguser); // user data stored in db
-            // now session is created by login 
-            req.login(reguser,(err)=>{
-                if(err){next(err);}
-                req.flash("success","Successfull sign up");
-                res.redirect("/listings"); // logs in  direct from signup
+router.get("/signup",userController.renderSignupForm);
 
-            })
-            
-           }catch(e)
-           {
-                req.flash("error",e.message);
-                res.redirect("/signup");
-            }
-       }
-));
+router.post("/signup", wrapAsync(userController.registerUser));
 
-router.get("/login",(req,res)=>{
-    res.render("users/login.ejs");
-});
+router.get("/login",userController.renderLoginForm);
 
-router.post(
-    "/login",
-    saveRedirectUrl,
-    passport.authenticate("local",{
-        failureRedirect:"/login",
-        failureFlash:true,
-    }),
-        async(req,res)=>{
-            req.flash("success","Logged in successfully");
-            console.log(req.user);
-            let redirectUrl=res.locals.redirectUrl || "/listings";
-            delete req.session.redirectUrl;
-            res.redirect(redirectUrl);
-});
+router.post("/login",saveRedirectUrl,passport.authenticate("local",{failureRedirect:"/login",failureFlash:true,}),userController.loginUser);
 
-router.get("/logout",(req,res)=>{
-    req.logout((err)=>{
-        if(err){
-            return next(err);
-        }
-        req.flash("success","You are logged out ");
-        res.redirect("/listings");
-    });
-})
+router.get("/logout",userController.logoutUser);
 
 module.exports=router;
