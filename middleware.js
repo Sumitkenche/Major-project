@@ -15,7 +15,7 @@
                         {
                             redirectUrl=req.originalUrl.split("?")[0];
                         }else
-                        {01
+                        {
                             const referer=req.get("referer");
                             if(referer)
                                 {

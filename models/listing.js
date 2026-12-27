@@ -12,8 +12,8 @@ const listingSchema=new mongoose.Schema({
         type:String,
     },
     image:{
-        url:{type:String,required:true},
-        filename:{type:String,default:"listingimage"},
+       url:String,
+       filename:String,
     },
 
     price:{

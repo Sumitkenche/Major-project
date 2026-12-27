@@ -7,29 +7,28 @@ const Expresserror=require("../util/Expresserror.js");
 const{ValidateListing,isloggedin,isowner}=require("../middleware.js");
 const listingController=require("../controller/listing.js");
 
+const multer=require("multer");
+const {storage}=require("../cloudConfig.js");
+const upload=multer({storage});
 
-//show route
-router.get("/",wrapAsync(listingController.index));           // "/listings already called from app.js"
+router.get("/new",isloggedin,listingController.renderNewForm);
+
+router
+    .route("/")
+    .get(wrapAsync(listingController.index)) //index route
+    .post(isloggedin,upload.single('listing[image]'),ValidateListing,wrapAsync(listingController.createListing)); //render new listing
+  
 //new listing route
     //form for new listing appears 
-    router.get("/new",isloggedin,listingController.renderNewForm);
+    
 
-//after new listing submission
-    router.post("/",isloggedin,ValidateListing,wrapAsync(listingController.createListing) );
+router
+    .route("/:id")
+    .put(isloggedin,isowner,ValidateListing,upload.single('listing[image]'), wrapAsync(listingController.updateListing))  // render updated listing
+    .get(wrapAsync(listingController.showListing)) // Show route
+    .delete( isloggedin,isowner,wrapAsync(listingController.deleteListing));
 
 // Edit route 
    //edit form appears with placeholded data
     router.get("/:id/edit",isloggedin,isowner,wrapAsync(listingController.renderEditForm));
-
-// update Listing route
-    router.put("/:id",isloggedin,isowner,ValidateListing, wrapAsync(listingController.updateListing));
-
-// show route
-    router.get("/:id",wrapAsync(listingController.showListing));
-    
-
-//delete route
-    router.delete("/:id", isloggedin,isowner,wrapAsync(listingController.deleteListing));
-
-           
             module.exports=router;
