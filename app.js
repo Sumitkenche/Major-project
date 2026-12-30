@@ -20,6 +20,7 @@ const reviewroute=require("./routes/review.js");
 const userroute=require("./routes/user.js");
 
 const session=require("express-session");
+const MongoStore = require('connect-mongo').default;
 const flash=require("connect-flash");
 
 const passport=require("passport");
@@ -34,15 +35,21 @@ const User=require("./models/user.js");
     app.use(express.json());
     app.use(methodOverride("_method"));
   
-    
+    const dburl=process.env.ATLASDB_URL;
 
     async function main(){
-        await mongoose.connect("mongodb://127.0.0.1:27017/airbnb_mini")
+        await mongoose.connect(dburl);
     }
     main().then(()=>{console.log("connected to airbnb_mini");})
         .catch((err)=>{console.log(err) });
 
-    const sessionOptions={secret:"mysupersecretcode", resave:false, saveUninitialized:true,
+    const store=MongoStore.create({mongoUrl:dburl,
+        crypto:{secret:process.env.SECRET},
+        touchAfter:24*3600,}
+        );
+    store.on("error",(err)=>{console.log("error in mongo session store",err)});
+    const sessionOptions={store,
+        secret:process.env.SECRET, resave:false, saveUninitialized:true,
         cookie:{
             expires:Date.now() + 7 *24*60*60*1000,
             maxAge:7*24*60*60*1000,
@@ -50,7 +57,7 @@ const User=require("./models/user.js");
         }
     }
     //root route
-    app.get("/",(req,res)=>{res.send("request to root route working");});
+    // app.get("/",(req,res)=>{res.send("request to root route working");});
     app.use(session(sessionOptions));
     app.use(flash());
     app.use(passport.initialize());
