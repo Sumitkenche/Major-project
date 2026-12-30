@@ -37,11 +37,6 @@ const User=require("./models/user.js");
   
     const dburl=process.env.ATLASDB_URL;
 
-    async function main(){
-        await mongoose.connect(dburl);
-    }
-    main().then(()=>{console.log("connected to airbnb_mini");})
-        .catch((err)=>{console.log(err) });
 
     const store=MongoStore.create({mongoUrl:dburl,
         crypto:{secret:process.env.SECRET},
@@ -56,8 +51,8 @@ const User=require("./models/user.js");
             httpOnly:true,
         }
     }
-    //root route
-    // app.get("/",(req,res)=>{res.send("request to root route working");});
+  
+    app.get("/",(req,res)=>{res.redirect("/listings");});
     app.use(session(sessionOptions));
     app.use(flash());
     app.use(passport.initialize());
@@ -73,19 +68,9 @@ const User=require("./models/user.js");
         res.locals.currUser=req.user;
         next();
     })
-    // app.get("/demouser",async(req,res)=>{
-    //     const fakeuser=new User({
-    //         email:"abc@gmail.com",
-    //         username:"abc",
-    //     });
-    //     let registeruser= await User.register(fakeuser,"pass@123");
-    //     res.send(registeruser);
-    // });
-
     app.use("/listings",listingsroute);
     app.use("/listings/:id/reviews",reviewroute);
     app.use("/",userroute); 
-    
 
     app.all("/{*splat}",(req,res,next)=>{ next(new Expresserror(404, "page not found"));});
     app.use((err,req,res,next)=>{
@@ -93,7 +78,19 @@ const User=require("./models/user.js");
         // console.log(err.message);
         res.status(statusCode).render("error.ejs",{message});
     });
-    app.listen(3000,()=>{console.log("server is listening to port 3000");});
+     
+    async function main() {
+    await mongoose.connect(dburl);
+    console.log("Connected to airbnb_mini");
+
+    app.listen(process.env.PORT || 3000, () => {
+        console.log("Server is listening");
+         });
+            }
+
+     main().catch((err) => {
+       console.error("Database connection failed:", err);
+     });
 
 
 
